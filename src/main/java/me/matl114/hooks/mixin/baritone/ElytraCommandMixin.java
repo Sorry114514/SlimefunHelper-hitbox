@@ -1,0 +1,61 @@
+package me.matl114.hooks.mixin.baritone;
+
+import baritone.api.BaritoneAPI;
+import baritone.api.IBaritone;
+import baritone.api.command.Command;
+import baritone.api.command.argument.IArgConsumer;
+import baritone.command.defaults.ElytraCommand;
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import me.matl114.hacks.WorldTasks;
+import me.matl114.hacks.modules.survival.BaritoneFix;
+import me.matl114.hacks.modules.survival.SeedOre;
+import me.matl114.utils.ChatUtils;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.registry.RegistryKey;
+import net.minecraft.world.World;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Pseudo;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+@Pseudo
+@Environment(EnvType.CLIENT)
+@Mixin(ElytraCommand.class)
+public abstract class ElytraCommandMixin extends Command {
+    public ElytraCommandMixin(IBaritone iBaritone, String... strings) {
+        super(iBaritone, strings);
+    }
+
+    @ModifyExpressionValue(
+            method = "execute",
+            at =
+                    @At(
+                            value = "INVOKE",
+                            target = "Lnet/minecraft/world/World;getRegistryKey()Lnet/minecraft/registry/RegistryKey;"),
+            require = 0)
+    private RegistryKey<World> onExecuteNetherSupport(RegistryKey<World> original) {
+        if (BaritoneFix.INSTANCE.enableDimensionFix.get() && original != World.NETHER) {
+            BaritoneFix.INSTANCE.logI18N("message.module.baritone-fix.ignore-dimension-limit");
+            return World.NETHER;
+        }
+        return original;
+    }
+
+    @Inject(method = "execute", at = @At("HEAD"), require = 0, remap = false)
+    private void onAutoImportSeedValue(String par1, IArgConsumer par2, CallbackInfo ci) {
+        if (BaritoneFix.INSTANCE.enableSeedAutoImport.get()) {
+            if (WorldTasks.hasSeed()) {
+                long seed = WorldTasks.getSeed();
+                if (seed != BaritoneAPI.getSettings().elytraNetherSeed.value && SeedOre.isSeedValid(seed)) {
+                    BaritoneFix.INSTANCE.logI18N(
+                            "message.module.baritone-fix.auto-import-seed", ChatUtils.getDisplayedLong(seed));
+                    BaritoneAPI.getSettings().elytraNetherSeed.value = (Long) seed;
+                }
+            }
+            BaritoneFix.INSTANCE.logI18N(
+                    "message.module.baritone-fix.using-seed", BaritoneAPI.getSettings().elytraNetherSeed.value);
+        }
+    }
+}

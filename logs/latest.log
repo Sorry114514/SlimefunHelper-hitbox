@@ -1,0 +1,9 @@
+[12:00:53] [main/INFO]: [STDOUT]: ---net.minecraft.registry.ReloadableRegistries$Lookup
+[12:00:53] [main/INFO]: [STDOUT]: M public net.minecraft.loot.LootTable net.minecraft.registry.ReloadableRegistries$Lookup.getLootTable(net.minecraft.registry.RegistryKey)
+[12:00:53] [main/INFO]: [STDOUT]: M public net.minecraft.registry.RegistryWrapper$WrapperLookup net.minecraft.registry.ReloadableRegistries$Lookup.createRegistryLookup()
+[12:00:53] [main/INFO]: [STDOUT]: M private static java.util.Optional net.minecraft.registry.ReloadableRegistries$Lookup.method_58291(net.minecraft.registry.RegistryKey,net.minecraft.registry.RegistryWrapper$Impl)
+[12:00:53] [main/INFO]: [STDOUT]: C public net.minecraft.registry.ReloadableRegistries$Lookup(net.minecraft.registry.RegistryWrapper$WrapperLookup)
+[12:00:53] [main/INFO]: [STDOUT]: ---net.minecraft.server.MinecraftServer
+[12:00:53] [main/INFO]: [STDOUT]: M public net.minecraft.registry.ReloadableRegistries$Lookup net.minecraft.server.MinecraftServer.getReloadableRegistries()
+[12:00:53] [main/INFO]: [STDOUT]: M public java.util.concurrent.CompletableFuture net.minecraft.server.MinecraftServer.reloadResources(java.util.Collection)
+[12:00:53] [main/INFO]: [STDOUT]: C public net.minecraft.server.MinecraftServer(java.lang.Thread,net.minecraft.world.level.storage.LevelStorage$Session,net.minecraft.resource.ResourcePackManager,net.minecraft.server.SaveLoader,java.net.Proxy,com.mojang.datafixers.DataFixer,net.minecraft.util.ApiServices,net.minecraft.world.chunk.ChunkLoadProgress)

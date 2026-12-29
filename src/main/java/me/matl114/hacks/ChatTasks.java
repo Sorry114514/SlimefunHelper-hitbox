@@ -1,0 +1,129 @@
+package me.matl114.hacks;
+
+import lombok.Getter;
+import me.matl114.hacks.api.*;
+import me.matl114.hacks.modules.HackModules;
+import me.matl114.hacks.modules.chat.*;
+import me.matl114.hacks.modules.task.BuiltInCommand;
+import me.matl114.managers.Tasks;
+import me.matl114.managers.command.MainCommand;
+import me.matl114.managers.config.*;
+import me.matl114.utils.*;
+import me.matl114.utils.algorithms.LimitedSpeedExecutor;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.text.ClickEvent;
+import net.minecraft.text.MutableText;
+import net.minecraft.text.Text;
+import net.minecraft.util.Formatting;
+
+public class ChatTasks {
+    public static void init() {}
+
+    @Getter
+    public static final ModuleGroup moduleManager = new ModuleGroup("Chat");
+
+    @Getter
+    private static ChatExtra chatExtra;
+
+    @Getter
+    private static ChatTools chatTools;
+
+    @Getter
+    private static ClientSideCommand clientSideCommand;
+
+    @Getter
+    private static ChatCombine chatCombine;
+
+    @Getter
+    private static InGuiChatBox inGuiChatBox;
+
+    @Getter
+    private static EncryptChat encryptChat;
+
+    @Getter
+    private static PlayerChat playerChat;
+
+    @Getter
+    private static RemoteCommand remoteCommand;
+
+    @Getter
+    private static ChatSpamFix chatSpamFix;
+
+    private static void initModules(ModuleManager m) {
+        chatExtra = new ChatExtra().register(m);
+
+        chatTools = new ChatTools().register(m);
+
+        clientSideCommand = new ClientSideCommand().register(m);
+
+        chatCombine = new ChatCombine().register(m);
+        inGuiChatBox = new InGuiChatBox().register(m);
+
+        encryptChat = new EncryptChat().register(m);
+
+        remoteCommand = new RemoteCommand().register(m);
+
+        playerChat = new PlayerChat().register(m);
+
+        chatSpamFix = new ChatSpamFix().register(m);
+    }
+
+    static {
+        moduleManager.registerFactories(ChatTasks::initModules);
+        HackModules.registerModuleGroup(moduleManager);
+    }
+    // ========================================== utilities ========================================
+    private static final MinecraftClient mc = MinecraftClient.getInstance();
+
+    public static MutableText createCallbackText(Runnable callback) {
+        return createCallbackText(Text.translatable("widget.chat.callback.confirm"), callback);
+    }
+
+    public static MutableText createCallbackText(MutableText text, Runnable callback) {
+        return text.styled(style ->
+                style.withClickEvent(createCallbackClickAction(callback)).withFormatting(Formatting.GREEN));
+    }
+
+    public static ClickEvent createCallbackClickAction(Runnable callback) {
+        return ChatUtils.getRunCommand(
+                MainCommand.getMainCommandPrefix() + "callback " + createCallbackSession(callback));
+    }
+
+    public static int createCallbackSession(Runnable callback) {
+        return BuiltInCommand.createCallbackSession(callback);
+    }
+
+    // modified from @ChatScreen.class
+    public static void sayMessage(String chatText, boolean addToHistory) {
+        if (MinecraftClient.getInstance().player != null
+                && MinecraftClient.getInstance().player.networkHandler != null) {
+            chatText = getChatExtra().normalizeSendText(chatText);
+            // in world
+            if (addToHistory) {
+                MinecraftClient.getInstance().inGameHud.getChatHud().addToMessageHistory(chatText);
+            }
+            if (chatText.startsWith("/")) {
+                MinecraftClient.getInstance().player.networkHandler.sendChatCommand(chatText.substring(1));
+            } else {
+                MinecraftClient.getInstance().player.networkHandler.sendChatMessage(chatText);
+            }
+        }
+    }
+
+    public static boolean sendRemoteCommand(String command) {
+        return remoteCommand != null && remoteCommand.sendRemoteCommand(command);
+    }
+
+    @Getter
+    private static final LimitedSpeedExecutor chatExecutor = new LimitedSpeedExecutor(new DoubleRef(5));
+
+    public static void sendDelayChatMessage(Text text) {
+        chatExecutor.addDelayedExecuteTask(() -> mc.inGameHud.getChatHud().addMessage(text));
+    }
+
+    static {
+        Tasks.registerGameTask(player -> {
+            chatExecutor.reset();
+        });
+    }
+}

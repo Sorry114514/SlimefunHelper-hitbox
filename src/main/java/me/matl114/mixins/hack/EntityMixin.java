@@ -1,0 +1,99 @@
+package me.matl114.mixins.hack;
+
+import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import me.matl114.accessors.events.EntityAccess;
+import me.matl114.accessors.hacks.EntityInternalAccess;
+import me.matl114.hacks.modules.combat.Hitbox;
+import me.matl114.hacks.modules.move.BoatFly;
+import me.matl114.hacks.modules.move.Velocity;
+import me.matl114.hacks.modules.render.NoRender;
+import me.matl114.hacks.utils.entity.Predictor;
+import me.matl114.hacks.utils.entity.SimpleEntityPredictor;
+import me.matl114.managers.Tasks;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.entity.Entity;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+
+@Environment(EnvType.CLIENT)
+@Mixin(Entity.class)
+public abstract class EntityMixin<T extends Entity> implements EntityAccess<T>, EntityInternalAccess<T> {
+    @Unique
+    int spawnTicks = Tasks.getTick();
+
+    @Inject(method = "<init>", at = @At("RETURN"))
+    private void onInit(CallbackInfo ci) {
+        spawnTicks = Tasks.getTick();
+    }
+
+    @Unique
+    @Override
+    public int getLivingTicks() {
+        return Tasks.getTick() - spawnTicks;
+    }
+
+    //    @Inject(
+    //            method = "slowMovement",
+    //            at = @At(value = "INVOKE", target = "Lnet/minecraft/entity/Entity;onLanding()V", shift =
+    // At.Shift.AFTER),
+    //            cancellable = true)
+    //    private void onSlowMovementDoNotModifyVelocity(BlockState state, Vec3d multiplier, CallbackInfo ci) {
+    //        if (checkClientPlayer() && MovTasks.getNoSlowDown().blockIn.get()) {
+    //            ci.cancel();
+    //        }
+    //    }
+
+    @WrapWithCondition(
+            method = "pushAwayFrom",
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/entity/Entity;addVelocity(DDD)V"))
+    public boolean onEntityNoPush(Entity instance, double deltaX, double deltaY, double deltaZ) {
+        if (Velocity.INSTANCE.noEntityPush.get()) {
+            return false;
+        }
+        return true;
+    }
+
+    @Unique
+    Predictor predictorInstance;
+
+    @Unique
+    public Predictor getPositionPredictor() {
+        if (predictorInstance == null) {
+            predictorInstance = new SimpleEntityPredictor((Entity) (Object) this);
+        }
+        return predictorInstance;
+    }
+
+    @Inject(method = "isInvisibleTo", at = @At("HEAD"), cancellable = true)
+    private void noInvisiblity(CallbackInfoReturnable<Boolean> cir) {
+        if (NoRender.INSTANCE.noInvisibility()) {
+            cir.setReturnValue(false);
+        }
+    }
+
+    @Inject(method = "getTargetingMargin", at = @At("RETURN"), cancellable = true)
+    private void hitboxExpandMargin(CallbackInfoReturnable<Float> cir) {
+        float extra = Hitbox.extraMargin((Entity) (Object) this);
+        if (extra > 0f) {
+            cir.setReturnValue(cir.getReturnValue() + extra);
+        }
+    }
+
+    @WrapOperation(
+            method = "isLogicalSideForUpdatingMovement",
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/entity/Entity;isControlledByMainPlayer()Z"))
+    private boolean onBoatFlyInvoke(Entity instance, Operation<Boolean> original) {
+        boolean val = original.call(instance);
+        if (BoatFly.INSTANCE.enable.get()) {
+            val = BoatFly.INSTANCE.shouldOverrideLogicalSide(instance, val);
+        }
+        return val;
+    }
+}

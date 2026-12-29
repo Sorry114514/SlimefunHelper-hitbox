@@ -1,0 +1,56 @@
+# gradle
+
+.gradle/
+build/
+out/
+
+# eclipse
+
+*.launch
+
+# idea
+
+.idea/
+*.iml
+*.ipr
+*.iws
+
+# vscode
+
+.settings/
+.vscode/
+bin/
+.classpath
+.project
+
+# macos
+
+*.DS_Store
+
+# fabric
+
+run/
+
+# java
+
+hs_err_*.log
+replay_*.log
+*.hprof
+*.jfr
+
+Slimefun-ResourcePack_1.20.x/
+logs/
+run*.bat
+
+scripts/
+
+.cursor/
+
+.codex/
+.claude/
+.gemini/
+progress/
+
+lang_scripts/
+log_analysis/
+mappings.tiny

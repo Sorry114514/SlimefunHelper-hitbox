@@ -1,0 +1,34 @@
+{
+	"required": true,
+	"minVersion": "0.8",
+	"package": "me.matl114.hooks.mixin",
+	"compatibilityLevel": "JAVA_17",
+	"client": [
+		"baritone.BaritoneBetterBlockPosPatchMixin",
+		"baritone.BaritoneChunkPackerFixMixin",
+		"baritone.BaritoneInputOverrideHandlerMixin",
+		"baritone.BaritoneMiningHelperMixin",
+		"baritone.BaritoneWorldSaveMixin",
+		"baritone.ElytraBehaviourMixin",
+		"baritone.ElytraBehaviourPathManagerMixin",
+		"baritone.ElytraCommandMixin",
+		"baritone.ElytraProcessMixin",
+		"baritone.InventoryBehaviourMixin",
+		"meteor.BaritoneSettingsMixin",
+		"sodium.SodiumBlockRenderContextXrayMixin",
+		"sodium.SodiumBlockRendererXrayMixin",
+		"sodium.SodiumDefaultFluidRendererXrayMixin",
+		"sodium.SodiumFluidRendererImplXrayMixin",
+		"sodium.SodiumLightDataAccessXrayMixin",
+		"viaversion.PacketWrapperSendEvents",
+		"xaero.XaeroGuiMapMixin",
+		"xaero.XaeroGuiRightClickMenuMixin",
+		"xaero.XaeroInGameHudMixin",
+		"xaero.XaeroMapProcessorMixin",
+		"xaero.XaeroMinimapSaveMixin",
+		"xaero.XaeroPlusBaritonePathHelperMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}
