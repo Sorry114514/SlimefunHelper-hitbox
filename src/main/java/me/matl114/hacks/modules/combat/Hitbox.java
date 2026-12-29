@@ -50,6 +50,6 @@ public class Hitbox extends BaseModule {
         } else if (!(entity instanceof LivingEntity)) {
             return 0f;
         }
-        return self.expand.get().floatValue();
+        return (float) self.expand.get();
     }
 }
