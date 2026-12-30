@@ -269,6 +269,9 @@ public class CombatTasks {
     @Getter
     private static Hitbox hitbox;
 
+    @Getter
+    private static BowPacket bowPacket;
+
     // todo: 带矛冲锋
 
     // todo antikb
@@ -311,6 +314,7 @@ public class CombatTasks {
         antiCrystal = new AntiCrystal().register(m);
         elytraBot = new ElytraBot().register(m);
         hitbox = new Hitbox().register(m);
+        bowPacket = new BowPacket().register(m);
     }
 
     static {

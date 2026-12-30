@@ -5791,5 +5791,9 @@
 	"widget.module.slimefun-guide.tooltip.open-item-editor": "右键打开物品编辑器",
 	"widget.nbt-parsable.item-stack-template.import": "导入",
 	"widget.nbt-parsable.item-stack-template.import.tooltips": "从主手导入物品",
-	"widget.nbt-parsable.item-stack-template.edit.tooltips": "打开物品编辑器"
+	"widget.nbt-parsable.item-stack-template.edit.tooltips": "打开物品编辑器",
+	"bow-packet.enable": "拉弓包",
+	"bow-packet.hotkey": "拉弓包",
+	"bow-packet.count": "每刻发包数量",
+	"bow-packet.count.tooltips": "每刻向服务端发送拉弓包的个数，范围1~100"
 }
